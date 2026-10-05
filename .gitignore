@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+outputs/
+data.csv
+extracted_text.txt
+summary.txt
+.DS_Store

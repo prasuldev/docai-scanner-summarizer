@@ -1,64 +1,71 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2868
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 .AppleSystemUIFontMonospaced-Regular;}
-{\colortbl;\red255\green255\blue255;\red155\green162\blue177;\red197\green136\blue83;}
-{\*\expandedcolortbl;;\cssrgb\c67059\c69804\c74902;\cssrgb\c81961\c60392\c40000;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
-\pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
+# DocAI Scanner & Summarizer
 
-\f0\fs26 \cf2 \uc0\u55357 \u56516  DocAI Scanner & Summarizer\
-\
-An AI-powered project that extracts text from images using OpenCV & OCR and summarizes it using LLM.\
-\
----\
-\
-## \uc0\u55357 \u56960  Features\
-- \uc0\u55357 \u56568  Upload image (documents, notes, invoices)\
-- \uc0\u55357 \u56589  Extract text using OCR (Tesseract)\
-- \uc0\u55358 \u56598  Summarize text using LLM (OpenAI)\
-- \uc0\u55357 \u56522  Save output as CSV file\
-\
----\
-\
-## \uc0\u55357 \u57056 \u65039  Tech Stack\
-- Python\
-- OpenCV\
-- Tesseract OCR\
-- OpenAI API\
-- Pandas\
-\
----\
-\
-## \uc0\u55357 \u56514  Project Structure\
-- main.ipynb \uc0\u8594  Google Colab notebook\
-- output.csv \uc0\u8594  extracted + summarized data\
-- requirements.txt \uc0\u8594  dependencies\
-\
----\
-\
-## \uc0\u9654 \u65039  How to Run\
-\cf3 1.\cf2  Open in Google Colab\
-\cf3 2.\cf2  Install dependencies\
-\cf3 3.\cf2  Upload image file\
-\cf3 4.\cf2  Run all cells\
-\cf3 5.\cf2  Get extracted text + summary\
-\
----\
-\
-## \uc0\u55357 \u56568  Sample Use Cases\
-- Invoice processing\
-- Notes summarization\
-- Document digitization\
-- AI document assistant\
-\
----\
-\
-## \uc0\u55357 \u56613  Future Improvements\
-- Add UI (Streamlit / Web App)\
-- Multi-language OCR\
-- Real-time camera scanning\
-- Integration with WhatsApp bot\
-\
----\
-\
-## \uc0\u55357 \u56424 \u8205 \u55357 \u56507  Author\
-Prasuldev C P}
+Extract text from a document image with OpenCV and Tesseract, summarize the text with OpenAI, and export both to a UTF-8 CSV.
+
+## Requirements
+
+- Python 3.10 or newer
+- Tesseract OCR installed separately from the Python dependencies
+- A valid OpenAI API key with quota/billing and access to the selected model
+
+## Setup
+
+```sh
+git clone https://github.com/prasuldev/docai-scanner-summarizer.git
+cd docai-scanner-summarizer
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+On Windows, activate with `.venv\Scripts\activate` instead.
+
+Install Tesseract:
+
+- macOS with Homebrew: `brew install tesseract`
+- Ubuntu/Debian: `sudo apt-get install tesseract-ocr`
+- Windows: install a Windows build linked from the [Tesseract installation guide](https://tesseract-ocr.github.io/tessdoc/Installation.html), then add its directory to PATH or set `TESSERACT_CMD`.
+
+Check installation with `tesseract --version`.
+
+Copy `.env.example` to `.env`, then set `OPENAI_API_KEY` privately in that file. Alternatively, set it in your shell environment. Existing environment variables take precedence over `.env`. Never commit or paste a real key into code or notebook cells. `.env` and generated outputs are ignored by Git.
+
+`OPENAI_MODEL` defaults to `gpt-4.1-mini`; use a model your account can access. `TESSERACT_CMD` optionally specifies the executable's full path.
+
+## Run
+
+```sh
+python docai.py path/to/document.png --output outputs/result.csv
+```
+
+The CSV columns are `Image_Name`, `Extracted_Text`, and `Summary`. An existing output is never overwritten; choose a new filename for another run. Errors return a nonzero exit code and are not written into a summary CSV.
+
+Supported input is a single image readable by OpenCV, such as PNG or JPEG. Convert PDF pages to images first. For another OCR language, install the corresponding Tesseract language data and pass `--language`, for example `--language fra`. Use `--model` to override the environment model.
+
+OCR runs locally. Extracted document text is sent to OpenAI for summarization, which may incur API charges. The request uses `store=False`. OCR and summary quality depend on the source document; review important results.
+
+## Notebook
+
+Optionally install Jupyter (`python -m pip install notebook`) and run `jupyter notebook main.ipynb` from the repository root with the same environment. Change the image path in the notebook. It calls the same workflow as the CLI. Clear cell outputs before committing a notebook; they may contain private document data. The old Colab-only notebook has been replaced with this local notebook.
+
+## Tests
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Tests cover CSV round-tripping, input validation, missing credentials, safe API failures, incomplete summaries, and output protection. The OCR integration test generates a document image and runs real Tesseract when installed; its OpenAI response is mocked. GitHub Actions installs Tesseract and runs tests on Python 3.10 and 3.12. These tests do **not** verify a live OpenAI request. A valid key and a real successful run are required to verify the complete live workflow.
+
+## Exposed credential cleanup
+
+The previously committed credential and stale error outputs have been removed from the current files. **Revoke the exposed key in your OpenAI account and create a replacement.** Removing it in a new commit does not remove it from Git history, forks, or caches. No history rewrite is performed by this repair.
+
+## Files
+
+- `docai.py`: reusable workflow and command-line entry point
+- `main.ipynb`: optional notebook using that workflow
+- `requirements.txt`: plain-text runtime dependencies
+- `.env.example`: configuration template without a key
+- `tests/`: offline tests plus real OCR integration test
+
+Author: Prasuldev C P
